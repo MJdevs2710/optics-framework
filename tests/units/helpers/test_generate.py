@@ -266,13 +266,17 @@ class TestGenerateTestFile:
         with pytest.raises(ValueError, match="Element 'late' not found in elements"):
             generate_test_file(folder, framework=framework)
 
-    def test_robot_passes_a_stored_steps_literal_with_several_equals_signs_by_position(self, csv_project):
+    def test_robot_calls_optics_run_and_store_with_a_literal_holding_several_equals_signs(self, csv_project):
+        # A project module named Run And Store must not take the call, and Robot splits a free-named cell on its first
+        # unescaped "=".
         _write(csv_project, "modules.csv", "module_name,module_step,param_1,param_2\n"
                "Login Module,Get Text,css=input[name=email],store_as=label\n"
-               "Verify Module,Validate Element,${login_button},\n")
+               "Verify Module,Validate Element,${login_button},\n"
+               "Run And Store,Sleep,1,\n")
         generate_test_file(str(csv_project), framework="robot")
         suite = (csv_project / "generated" / "Tests" / f"test_{csv_project.name}.robot").read_text()
-        assert "Run And Store    Get Text    css\\=input[name\\=email]    store_as=label" in suite
+        assert ("optics_framework.optics.Optics.Run And Store    Get Text    css\\=input[name\\=email]    store_as=label"
+                in suite)
 
     def test_a_name_an_earlier_test_sets_counts_only_where_the_session_outlives_the_test(self, csv_project):
         # A generated pytest module keeps one session for every test, as the runner does; Robot opens one per test.

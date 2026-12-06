@@ -788,7 +788,9 @@ class RobotGenerator(TestFrameworkGenerator):
                     cells = [_robot_cell(name), *args]
                 else:
                     # One call stores the result, so a secret it returns is masked before any line logs it.
-                    cells = ["Run And Store", _robot_cell(" ".join(keyword.split())), *args, f"store_as={_robot_cell(store_as)}"]
+                    # Qualified, as Evaluate is: a project module named Run And Store would otherwise take the call.
+                    cells = ["optics_framework.optics.Optics.Run And Store", _robot_cell(" ".join(keyword.split())), *args,
+                             f"store_as={_robot_cell(store_as)}"]
                 lines.append("    " + "    ".join(cells))
             lines.append("")
         return "\n".join(lines)
